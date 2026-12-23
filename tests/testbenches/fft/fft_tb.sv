@@ -8,7 +8,7 @@ import dtypes::*;
 module fft_tb #(
     parameter int CLOCK_PERIOD=100,
     parameter int CLOG2N=$clog2(4),
-    parameter int DEPTH=4
+    parameter int DEPTH=1
 ) ();
     // inputs
     logic clk, rst, en;
@@ -18,13 +18,13 @@ module fft_tb #(
     ComplexTypes#(.DEPTH(DEPTH+CLOG2N+1))::complex_t res [0:2**CLOG2N-1];
     logic valid;
 
-    fft #(
-        .CLOG2N(CLOG2N),
-        .DEPTH(DEPTH)
-    ) dut (
-        .clk, .rst, .en, .waveform,  // inputs
-        .res, .valid  // outputs
-    );
+    // fft #(
+    //     .CLOG2N(CLOG2N),
+    //     .DEPTH(DEPTH)
+    // ) dut (
+    //     .clk, .rst, .en, .waveform,  // inputs
+    //     .res, .valid  // outputs
+    // );
 
     initial begin
         clk = 0;

@@ -10,7 +10,7 @@ TB_FILES := $(shell find $(TB_DIR) -name '*.sv' -or -name '*.v')
 TB_NAMES := $(basename $(notdir $(TB_FILES)))
 
 VERILATOR_BUILD_DIR := $(BUILD_DIR)/verilator
-VERILATOR_FLAGS := --binary -j 0 --trace --assert 
+VERILATOR_FLAGS := --binary -j 0 --assert  # removed --trace because of Verilator bug
 # VERILATOR_FLAGS := --binary -j 0 --trace --no-stop-fail --assert
 
 # One .vcd target per discovered testbench

@@ -73,12 +73,14 @@ module fft #(
 
             // compute sum of both halves of the FFT
             for (genvar i = 0; i < 2**(CLOG2N-1); i++) begin
-                // todo delete this
-                assign next_res[i] = '0;
-                assign next_res[i+2**(CLOG2N-1)] = '0;
-
-                // assign next_res[i] = even_fft_res[i];  // todo
-                // assign next_res[i+2**(CLOG2N-1)] = odd_fft_res[i];  // todo
+                assign next_res[i].re = '0;
+                assign next_res[i].im = '0;
+                assign next_res[i+2**(CLOG2N-1)].re = '0;
+                assign next_res[i+2**(CLOG2N-1)].im = '0;
+                // assign next_res[i].re = even_fft_res[i] + ;
+                // assign next_res[i].im = even_fft_res[i] + ;
+                // assign next_res[i+2**(CLOG2N-1)].re = even_fft_res[i] - ;
+                // assign next_res[i+2**(CLOG2N-1)].im = even_fft_res[i] - ;
             end  // for i
             assign next_valid = odd_valid;
         end else begin
