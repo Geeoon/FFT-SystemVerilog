@@ -20,6 +20,7 @@ module dsp_madd_tb #(
     logic signed [A_BITS-1:0] a;
     logic signed [B_BITS-1:0] b;
     logic signed [C_BITS-1:0] c;
+    logic sub;
     logic en;
 
     // outputs
@@ -35,13 +36,13 @@ module dsp_madd_tb #(
         .C_BITS(C_BITS),
         .RES_BITS(RES_BITS)
     ) dut (
-        .clk, .rst, .a, .b, .c, .en,  // inputs
+        .clk, .rst, .a, .b, .c, .sub, .en,  // inputs
         .res, .valid  // outputs
     );
 
     logic signed [RES_BITS-1:0] simulated_pipeline [0:STAGES];
     logic simulated_valids [0:STAGES];
-    assign simulated_pipeline[STAGES] = a * b + c;
+    assign simulated_pipeline[STAGES] = (sub) ? (a * b - c) : (a * b + c);
     assign simulated_valids[STAGES] = en;
 
     initial begin
@@ -77,6 +78,7 @@ module dsp_madd_tb #(
         a = '0;
         b = '0;
         c = '0;
+        sub = 0;
         en = 1;
         repeat(STAGES) begin
             assert(valid == simulated_valids[0]);
@@ -95,12 +97,33 @@ module dsp_madd_tb #(
             // $display("Simulated: %d\nActual: %d", simulated_pipeline[0], res);
             assert(res == simulated_pipeline[0]);
         end
+        repeat(100) begin
+            a = (A_BITS)'($urandom());
+            b = (B_BITS)'($urandom());
+            c = '0;
+            sub = 1;
+            @(posedge clk); #5;
+            assert(valid == simulated_valids[0]);
+            // $display("Simulated: %d\nActual: %d", simulated_pipeline[0], res);
+            assert(res == simulated_pipeline[0]);
+        end
 
         // testing ADD only
         repeat(100) begin
             a = '0;
             b = '0;
             c = (C_BITS)'($urandom());
+            sub = 0;
+            @(posedge clk); #5;
+            assert(valid == simulated_valids[0]);
+            // $display("Simulated: %d\nActual: %d", simulated_pipeline[0], res);
+            assert(res == simulated_pipeline[0]);
+        end
+        repeat(100) begin
+            a = '0;
+            b = '0;
+            c = (C_BITS)'($urandom());
+            sub = 1;
             @(posedge clk); #5;
             assert(valid == simulated_valids[0]);
             // $display("Simulated: %d\nActual: %d", simulated_pipeline[0], res);
@@ -112,8 +135,20 @@ module dsp_madd_tb #(
             a = (A_BITS)'($urandom());
             b = (B_BITS)'($urandom());
             c = (C_BITS)'($urandom());
+            sub = 0;
             @(posedge clk); #5;
             assert(valid == simulated_valids[0]);
+            // $display("Simulated: %d\nActual: %d", simulated_pipeline[0], res);
+            assert(res == simulated_pipeline[0]);
+        end
+        repeat(100) begin
+            a = (A_BITS)'($urandom());
+            b = (B_BITS)'($urandom());
+            c = (C_BITS)'($urandom());
+            @(posedge clk); #5;
+            sub = 1;
+            assert(valid == simulated_valids[0]);
+            // $display("Simulated: %d\nActual: %d", simulated_pipeline[0], res);
             assert(res == simulated_pipeline[0]);
         end
         $display(" -- FINISHED TESTS -- ");

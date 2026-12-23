@@ -17,6 +17,7 @@
  * @param[in] A         the first operand of the MUL
  * @param[in] B         the second operand of the MUL
  * @param[in] C         the post-add operand
+ * @param[in] sub       1 to subtract \p C
  * @param[in] en        the enable signal
  * @param[out] res      the result of the multiply-add
  * @param[out] valid    1 if the output is valid
@@ -35,6 +36,7 @@ module dsp_madd #(
     input logic signed [A_BITS-1:0] a,
     input logic signed [B_BITS-1:0] b,
     input logic signed [C_BITS-1:0] c,
+    input logic sub,
     input logic en,
 
     output logic signed [RES_BITS-1:0] res,
@@ -48,12 +50,12 @@ module dsp_madd #(
     logic signed [A_BITS-1:0] mul_a_in_ireg;
     logic signed [B_BITS-1:0] mul_b_in_ireg;
     logic signed [C_BITS-1:0] add_c_in_ireg;
-    logic valid_ireg;
+    logic valid_ireg, sub_ireg;
     logic signed [RES_BITS-1:0] mul_res_mreg;
     logic signed [C_BITS-1:0] add_c_in_mreg;
-    logic valid_mreg;
+    logic valid_mreg, sub_mreg;
     logic signed [RES_BITS-1:0] add_res_preg;
-    logic valid_preg;
+    logic valid_preg, sub_preg;
 
     // inputs and outputs for math modules
     logic signed [A_BITS-1:0] mul_a_in;
@@ -69,6 +71,7 @@ module dsp_madd #(
             mul_b_in_ireg <= b;
             add_c_in_ireg <= c;
             valid_ireg <= en & ~rst;
+            sub_ireg <= sub;
         end  // always_ff
     end else begin
        always_comb begin
@@ -76,6 +79,7 @@ module dsp_madd #(
             mul_b_in_ireg = b;
             add_c_in_ireg = c;
             valid_ireg = en;
+            sub_ireg = sub;
         end  // always_comb 
     end // IREG
 
@@ -84,12 +88,14 @@ module dsp_madd #(
             mul_res_mreg <= mul_res;
             add_c_in_mreg <= add_c_in_ireg;
             valid_mreg <= valid_ireg & ~rst;
+            sub_mreg <= sub_ireg;
         end  // always_ff
     end else begin 
         always_comb begin
             mul_res_mreg = mul_res;
             add_c_in_mreg = add_c_in_ireg;
             valid_mreg = valid_ireg;
+            sub_mreg = sub_ireg;
         end  // always_comb
     end  // MREG
 
@@ -97,11 +103,13 @@ module dsp_madd #(
         always_ff @(posedge clk) begin
             res <= add_res;
             valid_preg <= valid_mreg & ~rst;
+            sub_preg <= sub_mreg;
         end  // always_ff
     end else begin
         always_comb begin
             res = add_res;
             valid_preg = valid_mreg;
+            sub_preg = sub_mreg;
         end  // always_comb
     end  // PREG
 
@@ -111,10 +119,14 @@ module dsp_madd #(
         mul_b_in = mul_b_in_ireg;
         mul_res = mul_a_in * mul_b_in;
 
-        // ADD
+        // ADD/SUB
         add_mul_in = mul_res_mreg;
         add_c_in = add_c_in_mreg;
-        add_res = add_mul_in + add_c_in;
+        if (sub_mreg) begin
+            add_res = add_mul_in - add_c_in;
+        end else begin
+            add_res = add_mul_in + add_c_in;
+        end
 
         valid = valid_preg;
     end  // always_comb
