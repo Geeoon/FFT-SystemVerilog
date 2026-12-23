@@ -38,7 +38,7 @@ module fft_tb #(
         $dumpfile("waveforms/fft_tb.vcd");
         $dumpvars;
 
-        $display(" -- Starting input_shifter test -- ");
+        $display(" -- Starting fft test -- ");
         // reset
         rst = 1;
         waveform = '{default: '0};
@@ -49,4 +49,4 @@ module fft_tb #(
         $display(" -- FINISHED TESTS -- ");
         $finish;
     end
-endmodule  // input_shifter_tb
+endmodule  // fft_tb
