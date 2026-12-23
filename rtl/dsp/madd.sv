@@ -32,9 +32,9 @@ module dsp_madd #(
 ) (
     input logic clk,
     input logic rst,
-    input logic signed [A_BITS-1:0] A,
-    input logic signed [B_BITS-1:0] B,
-    input logic signed [C_BITS-1:0] C,
+    input logic signed [A_BITS-1:0] a,
+    input logic signed [B_BITS-1:0] b,
+    input logic signed [C_BITS-1:0] c,
     input logic en,
 
     output logic signed [RES_BITS-1:0] res,
@@ -65,16 +65,16 @@ module dsp_madd #(
 
     if (IREG) begin
         always_ff @(posedge clk) begin
-            mul_a_in_ireg <= A;
-            mul_b_in_ireg <= B;
-            add_c_in_ireg <= C;
+            mul_a_in_ireg <= a;
+            mul_b_in_ireg <= b;
+            add_c_in_ireg <= c;
             valid_ireg <= en & ~rst;
         end  // always_ff
     end else begin
        always_comb begin
-            mul_a_in_ireg = A;
-            mul_b_in_ireg = B;
-            add_c_in_ireg = C;
+            mul_a_in_ireg = a;
+            mul_b_in_ireg = b;
+            add_c_in_ireg = c;
             valid_ireg = en;
         end  // always_comb 
     end // IREG
